@@ -1,0 +1,86 @@
+
+extends Node
+
+signal inmate_registered(inmate)
+signal inmate_released(inmate)
+signal inmate_updated(inmate)
+
+var inmates = []
+var next_inmate_id = 1
+
+
+func register_inmate(full_name: String, offence: String, sentence: String):
+    var inmate = {
+        "id": next_inmate_id,
+        "name": full_name,
+        "offence": offence,
+        "sentence": sentence,
+        "status": "In Custody",
+        "facility": "Nigeria Correctional Facility",
+        "visitation_approved": false,
+        "notes": []
+    }
+
+    next_inmate_id += 1
+    inmates.append(inmate)
+    inmate_registered.emit(inmate)
+
+    return inmate
+
+
+func update_inmate_status(inmate_id: int, new_status: String):
+    var allowed_statuses = [
+        "In Custody",
+        "Transferred",
+        "Released"
+    ]
+
+    if not allowed_statuses.has(new_status):
+        return false
+
+    for inmate in inmates:
+        if inmate["id"] == inmate_id:
+            inmate["status"] = new_status
+
+            if new_status == "Released":
+                inmate_released.emit(inmate)
+            else:
+                inmate_updated.emit(inmate)
+
+            return true
+
+    return false
+
+
+func approve_visitation(inmate_id: int):
+    for inmate in inmates:
+        if inmate["id"] == inmate_id and inmate["status"] == "In Custody":
+            inmate["visitation_approved"] = true
+            inmate_updated.emit(inmate)
+            return true
+
+    return false
+
+
+func add_inmate_note(inmate_id: int, note: String):
+    for inmate in inmates:
+        if inmate["id"] == inmate_id:
+            inmate["notes"].append(note)
+            inmate_updated.emit(inmate)
+            return true
+
+    return false
+
+
+func get_all_inmates():
+    return inmates
+
+
+func get_inmates_in_custody():
+    var active_inmates = []
+
+    for inmate in inmates:
+        if inmate["status"] == "In Custody":
+            active_inmates.append(inmate)
+
+    return active_inmates
