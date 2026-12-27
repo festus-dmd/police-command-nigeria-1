@@ -1,0 +1,58 @@
+
+config_version=5
+
+[application]
+
+config/name="POLICE COMMAND: NIGERIA"
+run/main_scene="res://Main.tscn"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+[input]
+
+move_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":87)]
+}
+move_back={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
+move_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":65)]
+}
+move_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68)]
+}
+
+[autoload]
+
+VehicleDatabase="*res://Scripts/VehicleDatabase.gd"
+Dispatch="*res://Scripts/Dispatch.gd"
+MissionManager="*res://Scripts/MissionManager.gd"
+Investigation="*res://Scripts/Investigation.gd"
+CourtSystem="*res://Scripts/CourtSystem.gd"
+PrisonSystem="*res://Scripts/PrisonSystem.gd"
+SaveSystem="*res://Scripts/SaveSystem.gd"
+WorkSchedule="*res://Scripts/WorkSchedule.gd"
+PlayerEconomy="*res://Scripts/PlayerEconomy.gd"
+PropertySystem="*res://Scripts/PropertySystem.gd"
+InteractionSystem="*res://Scripts/InteractionSystem.gd"
+InventorySystem="*res://Scripts/InventorySystem.gd"
+PoliceFirearmSystem="*res://Scripts/PoliceFirearmSystem.gd"
+PoliceDiscipline="*res://Scripts/PoliceDiscipline.gd"
+NPCRelationship="*res://Scripts/NPCRelationship.gd"
+TimeWeatherSystem="*res://Scripts/TimeWeatherSystem.gd"
+BankSystem="*res://Scripts/BankSystem.gd"
+MissionProgress="*res://Scripts/MissionProgress.gd"
