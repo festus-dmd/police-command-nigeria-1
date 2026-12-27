@@ -1,0 +1,101 @@
+
+extends Node
+
+signal mission_started(mission)
+signal mission_updated(mission)
+signal mission_completed(mission)
+
+var missions = []
+var next_mission_id = 1
+
+var mission_templates = [
+    {
+        "name": "Bank Robbery Investigation",
+        "type": "Bank Robbery",
+        "description": "Respond to the incident, protect civilians and support the investigation.",
+        "reward": 250
+    },
+    {
+        "name": "Murder Investigation",
+        "type": "Murder Investigation",
+        "description": "Secure the fictional scene, document evidence and support investigators.",
+        "reward": 300
+    },
+    {
+        "name": "Road Blockade",
+        "type": "Road Blockade",
+        "description": "Assess the road obstruction and coordinate safe traffic movement.",
+        "reward": 150
+    },
+    {
+        "name": "Public Protest",
+        "type": "Public Protest",
+        "description": "Help protect public safety and facilitate peaceful expression.",
+        "reward": 200
+    },
+    {
+        "name": "Crowd Management",
+        "type": "Crowd Control",
+        "description": "Support safe crowd movement and protect members of the public.",
+        "reward": 200
+    }
+]
+
+
+func create_mission(template_index: int, location: String):
+    if template_index < 0 or template_index >= mission_templates.size():
+        return {}
+
+    var template = mission_templates[template_index].duplicate(true)
+
+    var mission = {
+        "id": next_mission_id,
+        "name": template["name"],
+        "type": template["type"],
+        "description": template["description"],
+        "location": location,
+        "reward": template["reward"],
+        "status": "Available"
+    }
+
+    next_mission_id += 1
+    missions.append(mission)
+    return mission
+
+
+func start_mission(mission_id: int):
+    for mission in missions:
+        if mission["id"] == mission_id and mission["status"] == "Available":
+            mission["status"] = "Active"
+            mission_started.emit(mission)
+            return true
+
+    return false
+
+
+func update_mission(mission_id: int, progress: String):
+    for mission in missions:
+        if mission["id"] == mission_id and mission["status"] == "Active":
+            mission["progress"] = progress
+            mission_updated.emit(mission)
+            return true
+
+    return false
+
+
+func complete_mission(mission_id: int, player: Node):
+    for mission in missions:
+        if mission["id"] == mission_id and mission["status"] == "Active":
+            mission["status"] = "Completed"
+
+            if player.has_method("add_career_points"):
+                player.add_career_points(mission["reward"])
+
+            mission_completed.emit(mission)
+            return true
+
+    return false
+
+
+func get_all_missions():
+    return missions
