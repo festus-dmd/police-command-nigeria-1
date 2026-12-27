@@ -1,0 +1,121 @@
+
+extends Node
+
+signal court_case_created(case_data)
+signal hearing_scheduled(case_data)
+signal verdict_recorded(case_data)
+signal case_completed(case_data)
+
+var court_cases = []
+var next_court_id = 1
+
+var court_roles = [
+    "Judge",
+    "Magistrate",
+    "Lawyer",
+    "Prosecutor",
+    "Court Clerk",
+    "Witness",
+    "Bailiff"
+]
+
+
+func create_court_case(case_name: String, defendant: String, charge: String):
+    var case_data = {
+        "id": next_court_id,
+        "name": case_name,
+        "defendant": defendant,
+        "charge": charge,
+        "status": "Pending",
+        "judge": "",
+        "prosecutor": "",
+        "defence_lawyer": "",
+        "witnesses": [],
+        "hearing_date": "",
+        "verdict": "Undecided",
+        "sentence": ""
+    }
+
+    next_court_id += 1
+    court_cases.append(case_data)
+    court_case_created.emit(case_data)
+
+    return case_data
+
+
+func assign_court_official(case_id: int, role: String, official_name: String):
+    if not court_roles.has(role):
+        return false
+
+    for case_data in court_cases:
+        if case_data["id"] == case_id and case_data["status"] == "Pending":
+            match role:
+                "Judge":
+                    case_data["judge"] = official_name
+                "Prosecutor":
+                    case_data["prosecutor"] = official_name
+                "Lawyer":
+                    case_data["defence_lawyer"] = official_name
+                "Witness":
+                    case_data["witnesses"].append(official_name)
+
+            return true
+
+    return false
+
+
+func schedule_hearing(case_id: int, hearing_date: String):
+    for case_data in court_cases:
+        if case_data["id"] == case_id and case_data["status"] == "Pending":
+            case_data["hearing_date"] = hearing_date
+            case_data["status"] = "Hearing Scheduled"
+            hearing_scheduled.emit(case_data)
+            return true
+
+    return false
+
+
+func record_verdict(case_id: int, verdict: String, sentence: String = ""):
+    var allowed_verdicts = [
+        "Guilty",
+        "Not Guilty",
+        "Dismissed"
+    ]
+
+    if not allowed_verdicts.has(verdict):
+        return false
+
+    for case_data in court_cases:
+        if case_data["id"] == case_id and case_data["status"] == "Hearing Scheduled":
+            case_data["verdict"] = verdict
+            case_data["sentence"] = sentence
+            case_data["status"] = "Verdict Recorded"
+
+            verdict_recorded.emit(case_data)
+            return true
+
+    return false
+
+
+func complete_court_case(case_id: int):
+    for case_data in court_cases:
+        if case_data["id"] == case_id and case_data["status"] == "Verdict Recorded":
+            case_data["status"] = "Completed"
+            case_completed.emit(case_data)
+            return true
+
+    return false
+
+
+func get_all_court_cases():
+    return court_cases
+
+
+func get_pending_cases():
+    var pending = []
+
+    for case_data in court_cases:
+        if case_data["status"] == "Pending" or case_data["status"] == "Hearing Scheduled":
+            pending.append(case_data)
+
+    return pending
