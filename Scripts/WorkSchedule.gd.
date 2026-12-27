@@ -1,0 +1,102 @@
+
+extends Node
+
+signal clocked_in
+signal clocked_out
+signal shift_completed
+signal salary_paid(amount)
+
+var is_on_duty = false
+var shift_active = false
+
+var shift_start_time = 0
+var total_working_seconds = 0
+var completed_shifts = 0
+
+var hourly_salary = 5000
+var shift_salary = 40000
+
+var current_shift = "Day Shift"
+
+var shift_types = [
+    "Day Shift",
+    "Night Shift",
+    "Emergency Shift"
+]
+
+
+func clock_in(shift_name: String = "Day Shift"):
+    if is_on_duty:
+        print("You are already on duty.")
+        return false
+
+    if not shift_types.has(shift_name):
+        print("Invalid shift.")
+        return false
+
+    current_shift = shift_name
+    shift_start_time = Time.get_unix_time_from_system()
+    is_on_duty = true
+    shift_active = true
+
+    clocked_in.emit()
+    print("Clocked in: ", current_shift)
+
+    return true
+
+
+func clock_out():
+    if not is_on_duty:
+        print("You are not currently on duty.")
+        return false
+
+    var current_time = Time.get_unix_time_from_system()
+    var elapsed = int(current_time - shift_start_time)
+
+    total_working_seconds += elapsed
+    is_on_duty = false
+    shift_active = false
+
+    completed_shifts += 1
+
+    clocked_out.emit()
+    shift_completed.emit()
+
+    print("Shift completed.")
+    print("Working time: ", elapsed, " seconds.")
+
+    pay_salary()
+
+    return true
+
+
+func pay_salary():
+    var amount = shift_salary
+
+    salary_paid.emit(amount)
+    print("Shift salary earned: ₦", amount)
+
+
+func get_total_working_hours():
+    return float(total_working_seconds) / 3600.0
+
+
+func get_completed_shifts():
+    return completed_shifts
+
+
+func get_duty_status():
+    return "On Duty" if is_on_duty else "Off Duty"
+
+
+func get_current_shift():
+    return current_shift
+
+
+func get_shift_duration():
+    if not is_on_duty:
+        return 0
+
+    return int(
+        Time.get_unix_time_from_system() - shift_start_time
+    )
