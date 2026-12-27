@@ -1,5 +1,5 @@
 
-extends StaticBody3D
+extends Node3D
 
 @export var object_name: String = "Building Door"
 @export var open_angle: float = 90.0
