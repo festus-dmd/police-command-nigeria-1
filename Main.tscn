@@ -1,10 +1,11 @@
 
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="1"]
 [ext_resource type="Script" path="res://Scripts/World.gd" id="2"]
 [ext_resource type="Script" path="res://Scripts/MobileControls.gd" id="3"]
 [ext_resource type="Script" path="res://Scripts/InteractionControls.gd" id="4"]
+[ext_resource type="PackedScene" path="res://Scenes/BuildingDoor.tscn" id="5"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(200, 1, 200)
@@ -36,3 +37,6 @@ script = ExtResource("3")
 
 [node name="InteractionControls" type="CanvasLayer" parent="."]
 script = ExtResource("4")
+
+[node name="BuildingDoor" parent="." instance=ExtResource("5")]
+position = Vector3(3, 0, -5)
