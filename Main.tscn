@@ -1,6 +1,8 @@
- [gd_scene load_steps=4 format=3]
+
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="1"]
+[ext_resource type="Script" path="res://Scripts/World.gd" id="2"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(200, 1, 200)
@@ -9,6 +11,7 @@ size = Vector3(200, 1, 200)
 size = Vector3(200, 1, 200)
 
 [node name="Main" type="Node3D"]
+script = ExtResource("2")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-45, -30, 0)
