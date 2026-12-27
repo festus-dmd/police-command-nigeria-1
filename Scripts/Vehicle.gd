@@ -1,83 +1,151 @@
 
-extends Node
+extends CharacterBody3D
 
-signal search_completed(result)
+@export var vehicle_name: String = "Police Patrol SUV"
+@export var acceleration: float = 8.0
+@export var max_speed: float = 25.0
+@export var steering_speed: float = 2.0
+@export var braking_power: float = 15.0
 
-var vehicle_records = {
-    "LAG-204-AB": {
-        "make": "Toyota",
-        "model": "Corolla",
-        "colour": "Black",
-        "owner": "Chinedu Okafor",
-        "registration": "Valid",
-        "roadworthiness": "Valid",
-        "stolen": false
-    },
-    "ABJ-518-CD": {
-        "make": "Honda",
-        "model": "Accord",
-        "colour": "Silver",
-        "owner": "Amina Bello",
-        "registration": "Valid",
-        "roadworthiness": "Expired",
-        "stolen": true
-    },
-    "KAN-730-EF": {
-        "make": "Toyota",
-        "model": "Hilux",
-        "colour": "White",
-        "owner": "Musa Ibrahim",
-        "registration": "Valid",
-        "roadworthiness": "Valid",
-        "stolen": false
+var engine_on = false
+var siren_on = false
+var lights_on = false
+var interior_view = false
+
+var fuel = 100.0
+var vehicle_condition = 100.0
+var distance_travelled = 0.0
+
+@onready var exterior_camera = get_node_or_null("ExteriorCamera")
+@onready var interior_camera = get_node_or_null("InteriorCamera")
+
+
+func _ready():
+    print("Police vehicle ready: ", vehicle_name)
+
+
+# ENGINE
+func start_engine():
+    if fuel <= 0.0:
+        print("Cannot start: no fuel.")
+        return
+
+    if vehicle_condition <= 0.0:
+        print("Vehicle requires repairs.")
+        return
+
+    engine_on = true
+    print("Engine started.")
+
+
+func stop_engine():
+    engine_on = false
+    velocity = Vector3.ZERO
+    print("Engine stopped.")
+
+
+# POLICE LIGHTS AND SIREN
+func toggle_siren():
+    siren_on = !siren_on
+    print("Siren: ", "ON" if siren_on else "OFF")
+
+
+func toggle_lights():
+    lights_on = !lights_on
+    print("Police lights: ", "ON" if lights_on else "OFF")
+
+
+# CAMERA SYSTEM
+func switch_camera():
+    interior_view = !interior_view
+
+    if exterior_camera:
+        exterior_camera.current = not interior_view
+
+    if interior_camera:
+        interior_camera.current = interior_view
+
+    print("Camera: ", "Interior" if interior_view else "Exterior")
+
+
+# FUEL
+func refuel(amount: float):
+    if amount <= 0.0:
+        return
+
+    fuel = clamp(fuel + amount, 0.0, 100.0)
+
+
+func get_fuel_level():
+    return fuel
+
+
+# REPAIRS
+func repair_vehicle(amount: float):
+    if amount <= 0.0:
+        return
+
+    vehicle_condition = clamp(
+        vehicle_condition + amount,
+        0.0,
+        100.0
+    )
+
+
+func get_vehicle_condition():
+    return vehicle_condition
+
+
+# VEHICLE INFORMATION
+func get_vehicle_information():
+    return {
+        "name": vehicle_name,
+        "fuel": fuel,
+        "condition": vehicle_condition,
+        "engine": engine_on,
+        "siren": siren_on,
+        "lights": lights_on,
+        "distance": distance_travelled
     }
-}
 
 
-func search_vehicle(registration_number: String):
-    var plate = registration_number.strip_edges().to_upper()
+# DRIVING
+func _physics_process(delta):
+    if not engine_on or fuel <= 0.0 or vehicle_condition <= 0.0:
+        velocity.x = move_toward(
+            velocity.x, 0.0, braking_power * delta
+        )
+        velocity.z = move_toward(
+            velocity.z, 0.0, braking_power * delta
+        )
+        move_and_slide()
+        return
 
-    if vehicle_records.has(plate):
-        var result = vehicle_records[plate].duplicate(true)
-        result["plate"] = plate
-        search_completed.emit(result)
-        return result
+    var throttle = Input.get_axis("brake", "accelerate")
+    var steering = Input.get_axis("steer_left", "steer_right")
 
-    var result = {
-        "plate": plate,
-        "found": false,
-        "message": "Vehicle not found in the database."
-    }
+    rotate_y(-steering * steering_speed * delta)
 
-    search_completed.emit(result)
-    return result
+    var forward = -global_transform.basis.z
 
+    velocity.x = move_toward(
+        velocity.x,
+        forward.x * throttle * max_speed,
+        acceleration * delta
+    )
 
-func register_vehicle(plate: String, details: Dictionary):
-    var registration = plate.strip_edges().to_upper()
+    velocity.z = move_toward(
+        velocity.z,
+        forward.z * throttle * max_speed,
+        acceleration * delta
+    )
 
-    if registration.is_empty():
-        return false
+    if abs(throttle) > 0.0:
+        fuel = max(fuel - delta * 0.02, 0.0)
 
-    vehicle_records[registration] = details.duplicate(true)
-    return true
+    move_and_slide()
 
-
-func report_vehicle_stolen(plate: String):
-    var registration = plate.strip_edges().to_upper()
-
-    if vehicle_records.has(registration):
-        vehicle_records[registration]["stolen"] = true
-        return true
-
-    return false
-
-
-func clear_stolen_report(plate: String):
-    var registration = plate.strip_edges().to_upper()
-
-    if vehicle_records.has(registration):
-        vehicle_records[registration]["stolen"] = false
-        return true
-
-    return false
+    distance_travelled += Vector2(
+        velocity.x,
+        velocity.z
+    ).length() * delta
