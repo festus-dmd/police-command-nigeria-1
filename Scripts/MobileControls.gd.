@@ -1,62 +1,59 @@
 
-extends CanvasLayer
+extends Node
 
-var controls = [
-    {"label": "UP", "action": "move_forward", "position": Vector2(110, 470)},
-    {"label": "DOWN", "action": "move_back", "position": Vector2(110, 590)},
-    {"label": "LEFT", "action": "move_left", "position": Vector2(35, 530)},
-    {"label": "RIGHT", "action": "move_right", "position": Vector2(185, 530)}
-]
-
-var control_buttons = {}
-
+var control_layer: CanvasLayer
+var active_actions: Array[String] = []
 
 func _ready():
-    create_controls()
+	create_mobile_controls()
 
 
-func create_controls():
-    var screen = Control.new()
-    screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    add_child(screen)
+func create_mobile_controls():
+	control_layer = CanvasLayer.new()
+	add_child(control_layer)
 
-    for item in controls:
-        create_button(screen, item["label"], item["action"], item["position"])
+	var screen = Control.new()
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	control_layer.add_child(screen)
 
-    create_button(
-        screen,
-        "RUN",
-        "run",
-        Vector2(280, 540)
-    )
-
-
-func create_button(parent: Control, button_text: String, action: String, location: Vector2):
-    if not InputMap.has_action(action):
-        InputMap.add_action(action)
-
-    var button = Button.new()
-    button.text = button_text
-    button.position = location
-    button.size = Vector2(65, 65)
-    button.modulate = Color(0.8, 0.85, 0.9, 0.85)
-
-    parent.add_child(button)
-
-    button.button_down.connect(_on_button_down.bind(action))
-    button.button_up.connect(_on_button_up.bind(action))
-
-    control_buttons[action] = button
+	create_button(screen, "↑", "move_forward", Vector2(100, -210))
+	create_button(screen, "↓", "move_back", Vector2(100, -100))
+	create_button(screen, "←", "move_left", Vector2(0, -155))
+	create_button(screen, "→", "move_right", Vector2(200, -155))
+	create_button(screen, "RUN", "run", Vector2(-170, -150), true)
 
 
-func _on_button_down(action: String):
-    Input.action_press(action)
+func create_button(parent, label_text, action_name, button_position, right_side = false):
+	var button = Button.new()
+	button.text = label_text
+	button.custom_minimum_size = Vector2(90, 90)
 
+	if right_side:
+		button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	else:
+		button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 
-func _on_button_up(action: String):
-    Input.action_release(action)
+	button.position = button_position
+	button.add_theme_font_size_override("font_size", 24)
+	parent.add_child(button)
+
+	button.button_down.connect(
+		func():
+			if InputMap.has_action(action_name):
+				Input.action_press(action_name)
+				if not active_actions.has(action_name):
+					active_actions.append(action_name)
+	)
+
+	button.button_up.connect(
+		func():
+			Input.action_release(action_name)
+			active_actions.erase(action_name)
+	)
 
 
 func _exit_tree():
-    for action in control_buttons:
-        Input.action_release(action)
+	for action_name in active_actions:
+		Input.action_release(action_name)
+
+	active_actions.clear()
