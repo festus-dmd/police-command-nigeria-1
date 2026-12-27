@@ -8,6 +8,20 @@ extends CharacterBody3D
 var is_running = false
 var camera_rotation = 0.0
 
+var equipment = [
+    "Walkie-Talkie",
+    "Taser",
+    "Baton",
+    "Flashlight",
+    "Handcuffs",
+    "Body Camera",
+    "First Aid Kit",
+    "Protective Vest",
+    "Police Mobile Terminal"
+]
+
+var selected_equipment = 0
+
 @onready var camera_pivot = $CameraPivot
 
 func _physics_process(delta):
@@ -22,7 +36,6 @@ func _physics_process(delta):
     )
 
     var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-
     var speed = run_speed if is_running else walk_speed
 
     if direction:
@@ -39,9 +52,13 @@ func set_running(value: bool):
 
 func rotate_camera(horizontal: float, vertical: float):
     rotate_y(-horizontal * mouse_sensitivity)
-    camera_rotation = clamp(
-        camera_rotation - vertical * mouse_sensitivity,
-        -1.0,
-        0.5
-    )
+    camera_rotation = clamp(camera_rotation - vertical * mouse_sensitivity, -1.0, 0.5)
     camera_pivot.rotation.x = camera_rotation
+
+func select_equipment(index: int):
+    if index >= 0 and index < equipment.size():
+        selected_equipment = index
+        print("Selected: ", equipment[index])
+
+func get_selected_equipment():
+    return equipment[selected_equipment]
