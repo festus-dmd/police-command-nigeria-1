@@ -14,7 +14,7 @@ size = Vector3(100, 0.5, 100)
 rotation_degrees = Vector3(-45, -30, 0)
 shadow_enabled = true
 
-[node name="Ground" type="StaticBody3D" parent.]
+[node name="Ground" type="StaticBody3D" parent="."]
 position = Vector3(0, -0.25, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
