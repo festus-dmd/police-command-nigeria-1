@@ -10,44 +10,31 @@ var is_running = false
 var camera_rotation = 0.0
 
 var equipment = [
-	"Walkie-Talkie",
-	"Taser",
-	"Baton",
-	"Flashlight",
-	"Handcuffs",
-	"Body Camera",
-	"First Aid Kit",
-	"Protective Vest",
-	"Police Mobile Terminal"
+	"Walkie-Talkie", "Taser", "Baton", "Flashlight",
+	"Handcuffs", "Body Camera", "First Aid Kit",
+	"Protective Vest", "Police Mobile Terminal"
 ]
 
 var selected_equipment = 0
 
 var career_ranks = [
-	"Recruit",
-	"Constable",
-	"Corporal",
-	"Sergeant",
-	"Inspector",
-	"Chief Inspector",
-	"Assistant Superintendent",
-	"Deputy Superintendent",
-	"Superintendent",
-	"Chief Superintendent",
-	"Assistant Commissioner",
-	"Deputy Commissioner",
-	"Commissioner"
+	"Recruit", "Constable", "Corporal", "Sergeant",
+	"Inspector", "Chief Inspector", "Assistant Superintendent",
+	"Deputy Superintendent", "Superintendent",
+	"Chief Superintendent", "Assistant Commissioner",
+	"Deputy Commissioner", "Commissioner"
 ]
 
 var promotion_points = [
-	0, 100, 250, 450, 700, 1000,
-	1400, 1850, 2350, 2900, 3500, 4200, 5000
+	0, 100, 250, 450, 700, 1000, 1400,
+	1850, 2350, 2900, 3500, 4200, 5000
 ]
 
 var career_points = 0
 var current_rank_index = 0
 
 @onready var camera_pivot = $CameraPivot
+@onready var interaction_ray = $CameraPivot/SpringArm3D/Camera3D/InteractionRay
 
 
 func _physics_process(delta):
@@ -57,10 +44,8 @@ func _physics_process(delta):
 	is_running = Input.is_action_pressed("run")
 
 	var input_dir = Input.get_vector(
-		"move_left",
-		"move_right",
-		"move_forward",
-		"move_back"
+		"move_left", "move_right",
+		"move_forward", "move_back"
 	)
 
 	var direction = (
@@ -76,7 +61,22 @@ func _physics_process(delta):
 		velocity.x = move_toward(velocity.x, 0, walk_speed)
 		velocity.z = move_toward(velocity.z, 0, walk_speed)
 
+	update_interaction_target()
 	move_and_slide()
+
+
+func update_interaction_target():
+	interaction_ray.force_raycast_update()
+
+	if interaction_ray.is_colliding():
+		var target = interaction_ray.get_collider()
+
+		if target.has_method("interact"):
+			InteractionSystem.set_target(target)
+		else:
+			InteractionSystem.set_target(null)
+	else:
+		InteractionSystem.set_target(null)
 
 
 func set_running(value: bool):
@@ -85,13 +85,10 @@ func set_running(value: bool):
 
 func rotate_camera(horizontal: float, vertical: float):
 	rotate_y(-horizontal * mouse_sensitivity)
-
 	camera_rotation = clamp(
 		camera_rotation - vertical * mouse_sensitivity,
-		-1.0,
-		0.5
+		-1.0, 0.5
 	)
-
 	camera_pivot.rotation.x = camera_rotation
 
 
@@ -114,10 +111,10 @@ func add_career_points(points: int):
 
 func check_promotion():
 	while current_rank_index < career_ranks.size() - 1:
-		var next_rank_index = current_rank_index + 1
+		var next_index = current_rank_index + 1
 
-		if career_points >= promotion_points[next_rank_index]:
-			current_rank_index = next_rank_index
+		if career_points >= promotion_points[next_index]:
+			current_rank_index = next_index
 			print("New rank: ", get_current_rank())
 		else:
 			break
