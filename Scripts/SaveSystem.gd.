@@ -1,0 +1,63 @@
+
+extends Node
+
+const SAVE_PATH = "user://police_command_save.json"
+
+
+func save_game(player: Node, world: Node):
+    var save_data = {
+        "career_points": player.get_career_points(),
+        "current_rank": player.get_current_rank(),
+        "current_region": world.current_region,
+        "unlocked_regions": world.get_unlocked_regions(),
+        "completed_duties": world.get_completed_duties()
+    }
+
+    var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+
+    if file == null:
+        print("Unable to save game.")
+        return false
+
+    file.store_string(JSON.stringify(save_data))
+    file.close()
+
+    print("Game saved successfully.")
+    return true
+
+
+func load_game(player: Node, world: Node):
+    if not FileAccess.file_exists(SAVE_PATH):
+        print("No saved game found.")
+        return false
+
+    var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+
+    if file == null:
+        return false
+
+    var data = JSON.parse_string(file.get_as_text())
+    file.close()
+
+    if typeof(data) != TYPE_DICTIONARY:
+        print("Save file is invalid.")
+        return false
+
+    player.career_points = int(data.get("career_points", 0))
+    player.current_rank_index = 0
+    player.check_promotion()
+
+    world.unlocked_regions = data.get("unlocked_regions", ["Lagos"])
+    world.current_region = data.get("current_region", "Lagos")
+    world.completed_duties = int(data.get("completed_duties", 0))
+
+    print("Game loaded successfully.")
+    return true
+
+
+func delete_save():
+    if FileAccess.file_exists(SAVE_PATH):
+        DirAccess.remove_absolute(
+            ProjectSettings.globalize_path(SAVE_PATH)
+        )
+        print("Saved game deleted.")
